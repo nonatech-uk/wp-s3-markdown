@@ -2,7 +2,8 @@
 /**
  * Plugin Name: S3 Markdown
  * Description: Render markdown files from an AWS S3 bucket via shortcode
- * Version: 1.2.0
+ * Version: 1.2.1
+ * Update URI: https://github.com/nonatech-uk/wp-s3-markdown
  * Author: NonaTech Services Ltd
  * License: CC BY-NC 4.0
  */
@@ -84,10 +85,19 @@ class S3_Markdown {
             $options['secret_key']
         );
 
+        // Recently failed for this file: don't refetch (e.g. guessed ?doc= names)
+        if (get_transient($cache_key . '_err') !== false) {
+            return '<!-- s3md: document unavailable -->';
+        }
+
         $markdown = $s3->get_object($s3_key);
 
         if (is_wp_error($markdown)) {
-            return '<!-- s3md error: ' . esc_html($markdown->get_error_message()) . ' -->';
+            set_transient($cache_key . '_err', 1, 10 * MINUTE_IN_SECONDS);
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('s3md error: ' . $markdown->get_error_message());
+            }
+            return '<!-- s3md: document unavailable -->';
         }
 
         // Render markdown with safe mode

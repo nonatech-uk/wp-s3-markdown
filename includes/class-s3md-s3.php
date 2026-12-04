@@ -33,8 +33,9 @@ class S3MD_S3 {
         $uri      = '/' . rawurlencode($key);
         // Preserve slashes in the path — S3 uses them as key separators.
         $uri      = str_replace('%2F', '/', $uri);
-        $now      = gmdate('Ymd\THis\Z');
-        $date     = gmdate('Ymd');
+        $ts       = time(); // one timestamp so date and datetime can't straddle midnight
+        $now      = gmdate('Ymd\THis\Z', $ts);
+        $date     = gmdate('Ymd', $ts);
 
         // Canonical request components
         $method           = 'GET';
